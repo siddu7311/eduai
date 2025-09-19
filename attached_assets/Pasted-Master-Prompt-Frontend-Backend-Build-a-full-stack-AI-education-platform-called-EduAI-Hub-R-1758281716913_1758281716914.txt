@@ -1,0 +1,152 @@
+Master Prompt (Frontend + Backend)
+
+Build a full-stack AI education platform called EduAI Hub.
+
+🔑 Requirements
+🔷 Frontend
+
+Stack:
+
+React
+
+Vite
+
+Tailwind CSS
+
+React Router
+
+Supabase Auth (Google Login + Email OTP)
+
+Pages:
+
+LoginPage.js
+
+Home.js
+
+Notes.js
+
+Summarize.js
+
+Questions.js
+
+Quiz.js
+
+Navbar:
+
+Navbar.js is persistent across all pages.
+
+Contains navigation links to all pages and a Logout button.
+
+🧑‍🎓 Authentication (via Supabase)
+
+Google login using Supabase's OAuth.
+
+Email OTP login using Supabase's Magic Link feature.
+
+📄 Pages Functionality
+🔹 LoginPage.js
+
+Option 1: Google login via Supabase OAuth.
+
+Option 2: Email OTP login via Supabase Magic Link.
+
+On successful login → redirect to /home.
+
+🔹 Notes.js
+
+Upload up to 20 files (.pdf or .txt).
+
+Send files to backend → get AI-generated student-friendly notes.
+
+Display notes in UI + Option to Download PDF.
+
+🔹 Summarize.js
+
+Upload up to 20 files → get a bullet point summary from backend.
+
+🔹 Questions.js
+
+Upload up to 20 files → get 15 exam-style important questions.
+
+🔹 Quiz.js
+
+Upload up to 20 files → receive 10–20 MCQs with 4 options.
+
+User can take the quiz interactively, view results/score at the end.
+
+🧭 UI/UX Requirements
+
+Clean, modern design.
+
+Responsive layout (mobile + desktop).
+
+Hover effects and loading spinners while waiting for AI results.
+
+Show alerts on API errors (e.g., request failed).
+
+🔷 Backend
+
+Stack:
+
+FastAPI
+
+google-generativeai (Gemini API Free Tier)
+
+File handling with python-multipart
+
+Run using: uvicorn main:app --reload
+
+Endpoints:
+
+Endpoint	Method	Description
+/notes	POST	Returns AI-generated structured notes
+/summarize	POST	Returns a bullet-point summary
+/questions	POST	Returns 15 exam-style questions
+/quiz	POST	Returns 10–20 MCQs with answers
+
+Backend Behavior:
+
+Accept up to 20 files per request (.txt or .pdf).
+
+Extract text using PDF/Text parsing.
+
+Send content to Google Gemini API.
+
+Return structured JSON responses to frontend.
+
+🔌 Integration
+
+Frontend uses Axios to call backend endpoints like http://localhost:8000/notes.
+
+Supabase handles secure authentication.
+
+Store and retrieve user session using Supabase Auth client.
+
+Logout calls supabase.auth.signOut().
+
+📦 Deliverables
+
+Backend → main.py with:
+
+FastAPI endpoints
+
+File parsing logic
+
+Gemini API integration
+
+Frontend → React project with:
+
+Supabase Auth config
+
+Authenticated routing
+
+LoginPage.js, Home.js, Notes.js, Summarize.js, Questions.js, Quiz.js, Navbar.js
+
+Extras:
+
+Show loading spinners during AI processing
+
+Show alerts on API failure
+
+Persist login session using Supabase
+
