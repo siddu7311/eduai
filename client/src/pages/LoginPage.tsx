@@ -4,52 +4,54 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/com
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Separator } from "@/components/ui/separator";
+import { useToast } from "@/hooks/use-toast";
 import { Mail, Chrome } from "lucide-react";
 import LoadingSpinner from "@/components/LoadingSpinner";
+import { useAuth } from "@/contexts/AuthContext";
 
-interface LoginPageProps {
-  onLogin?: () => void;
-}
-
-export default function LoginPage({ onLogin }: LoginPageProps) {
+export default function LoginPage() {
   const [email, setEmail] = useState("");
   const [isLoading, setIsLoading] = useState(false);
   const [isOtpSent, setIsOtpSent] = useState(false);
-  const [otp, setOtp] = useState("");
+  const { signInWithGoogle, signInWithOtp } = useAuth();
+  const { toast } = useToast();
 
   const handleGoogleLogin = async () => {
     setIsLoading(true);
-    console.log('Google login triggered');
-    // todo: remove mock functionality - integrate with Supabase Google OAuth
-    setTimeout(() => {
-      setIsLoading(false);
-      onLogin?.();
-    }, 2000);
+    const { error } = await signInWithGoogle();
+    if (error) {
+      toast({
+        title: "Authentication Error",
+        description: error.message,
+        variant: "destructive",
+      });
+    }
+    setIsLoading(false);
   };
 
   const handleEmailOtp = async () => {
     if (!isOtpSent) {
       setIsLoading(true);
-      console.log('Sending OTP to:', email);
-      // todo: remove mock functionality - integrate with Supabase Magic Link
-      setTimeout(() => {
-        setIsLoading(false);
+      const { error } = await signInWithOtp(email);
+      if (error) {
+        toast({
+          title: "Error",
+          description: error.message,
+          variant: "destructive",
+        });
+      } else {
         setIsOtpSent(true);
-      }, 1500);
-    } else {
-      setIsLoading(true);
-      console.log('Verifying OTP:', otp);
-      // todo: remove mock functionality - verify OTP with Supabase
-      setTimeout(() => {
-        setIsLoading(false);
-        onLogin?.();
-      }, 1500);
+        toast({
+          title: "Magic Link Sent",
+          description: `Check your email at ${email} for the magic link.`,
+        });
+      }
+      setIsLoading(false);
     }
   };
 
   const resetOtp = () => {
     setIsOtpSent(false);
-    setOtp("");
   };
 
   return (
@@ -130,40 +132,18 @@ export default function LoginPage({ onLogin }: LoginPageProps) {
                     We sent a magic link to <strong>{email}</strong>
                   </p>
                   <p className="text-xs text-muted-foreground mt-1">
-                    Check your email and enter the verification code
+                    Check your email and click the link to sign in
                   </p>
                 </div>
-                <div className="space-y-2">
-                  <Label htmlFor="otp">Verification Code</Label>
-                  <Input
-                    id="otp"
-                    type="text"
-                    placeholder="Enter 6-digit code"
-                    value={otp}
-                    onChange={(e) => setOtp(e.target.value)}
-                    maxLength={6}
-                    data-testid="input-otp"
-                  />
-                </div>
-                <div className="flex gap-2">
-                  <Button
-                    variant="outline"
-                    className="flex-1 hover-elevate"
-                    onClick={resetOtp}
-                    disabled={isLoading}
-                    data-testid="button-back"
-                  >
-                    Back
-                  </Button>
-                  <Button
-                    className="flex-1 hover-elevate"
-                    onClick={handleEmailOtp}
-                    disabled={otp.length !== 6 || isLoading}
-                    data-testid="button-verify-otp"
-                  >
-                    {isLoading ? <LoadingSpinner size="sm" /> : "Verify"}
-                  </Button>
-                </div>
+                <Button
+                  variant="outline"
+                  className="w-full hover-elevate"
+                  onClick={resetOtp}
+                  disabled={isLoading}
+                  data-testid="button-back"
+                >
+                  Back
+                </Button>
               </>
             )}
           </div>

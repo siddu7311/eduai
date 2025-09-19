@@ -1,5 +1,10 @@
 import LoginPage from '../../pages/LoginPage'
+import { AuthProvider } from '../../contexts/AuthContext'
 
 export default function LoginPageExample() {
-  return <LoginPage onLogin={() => console.log('Login successful')} />
+  return (
+    <AuthProvider>
+      <LoginPage />
+    </AuthProvider>
+  )
 }
